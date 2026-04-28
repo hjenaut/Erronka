@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Banatzaileen Sistema - pakAG</title>
+    <link rel="stylesheet" href="css/styles.css?v=2.1">
+    <link rel="icon" type="image/png" href="img/logo2.png">
+    
+    <style>
+        /* Estegitura Orokorra */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-family: sans-serif;
+        }
+
+        /* Goiburua eta Oina */
+        .goiburua-nagusia, .oina-nagusia {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .logotipoa { height: 45px; width: auto; }
+
+        /* Edukia Erdian */
+        .saioa-bilgarria {
+            flex: 1; 
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px;
+        }
+
+        .saioa-edukiontzia {
+            width: 100%;
+            max-width: 380px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Formularioa */
+        .sarrera-taldea { margin-bottom: 20px; }
+        
+        .sarrera-taldea input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn-hasi {
+            width: 100%; 
+            padding: 12px; 
+            cursor: pointer; 
+            border: none; 
+            background: #3498db; 
+            color: white; 
+            border-radius: 6px; 
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .errore-testua { 
+            color: #dc3545; 
+            font-size: 0.85rem; 
+            margin-top: 5px; 
+            display: none; 
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .goiburua-nagusia { justify-content: center; flex-direction: column; gap: 10px; }
+            .oina-nagusia { flex-direction: column; text-align: center; gap: 10px; }
+            .saioa-edukiontzia { padding: 25px; box-shadow: none; border: 1px solid #eee; }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            .saioa-bilgarria {
+                justify-content: flex-start; 
+                padding-top: 20px;
+            }
+            .saioa-edukiontzia {
+                margin-bottom: 40px; 
+            }
+            .logotipoa { height: 35px; }
+            .oina-nagusia {
+                flex-direction: row; 
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body class="saioa-gorputza">
+
+<header class="goiburua-nagusia">
+    <div class="goiburua-ezkerra">
+        <img src="img/logo.png" alt="pakAG Logotipoa" class="logotipoa">
+    </div>
+    <div class="goiburua-eskubia">
+        <h1 style="margin:0; font-size: 1.2rem;">Banatzaileen Sistema</h1>
+    </div>
+</header>
+
+<main class="saioa-bilgarria">
+    <div class="saioa-edukiontzia">
+        <h2 style="margin-top: 0; text-align: center;">Hasi saioa</h2>
+        
+        <p id="dbErrorea" class="errore-testua" style="background: #f8d7da; padding: 10px; border-radius: 6px; border: 1px solid #f5c6cb; margin-bottom: 15px; text-align: center;">
+            ⚠️ Erabiltzailea edo pasahitza ez da zuzena.
+        </p>
+
+        <form id="saioaForm" action="php/login.php" method="POST" novalidate>
+            <div class="sarrera-taldea">
+                <input type="text" id="erabiltzailea" name="erabiltzailea" placeholder="Erabiltzailea">
+                <p id="erabiltzaileErrorea" class="errore-testua">Gehienez 30 karaktere.</p>
+            </div>
+            
+            <div class="sarrera-taldea">
+                <input type="password" id="pasahitza" name="pasahitza" placeholder="Pasahitza">
+                <p id="pasahitzErrorea" class="errore-testua">
+                    Pasahitzak: 8-30 karaktere, A-z, 1-9 eta ikurra.
+                </p>
+            </div>
+            
+            <p id="erroreOrokorra" class="errore-testua" style="margin-bottom: 10px;"></p>
+            <button type="submit" class="btn-hasi">Hasi</button>
+        </form>
+    </div>
+</main>
+
+<footer class="oina-nagusia">
+    <div class="oina-ezkerra">
+        <p style="margin:0;">© 2026 pakAG - Eskubide guztiak erreserbatuta.</p>
+    </div>
+    <div class="oina-eskubia">
+        <p style="margin:0;">Kontaktua: info@pakag.com | +34 943 00 00 00</p>
+    </div>
+</footer>
+
+<script>
+window.onload = function() {
+    const urlParametroak = new URLSearchParams(window.location.search);
+    if (urlParametroak.has('error')) {
+        document.getElementById('dbErrorea').style.display = 'block';
+    }
+};
+
+
+document.getElementById('saioaForm').addEventListener('submit', function(ekitaldia) {
+    document.getElementById('dbErrorea').style.display = 'none';
+
+    const erab = document.getElementById('erabiltzailea').value.trim();
+    const pasa = document.getElementById('pasahitza').value;
+    
+    const erabErrorea = document.getElementById('erabiltzaileErrorea');
+    const pasaErrorea = document.getElementById('pasahitzErrorea');
+    const orokErrorea = document.getElementById('erroreOrokorra');
+    
+    const erabRegex = /^[a-zA-Z0-9_]{1,30}$/;
+    const pasaRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,30}$/;
+    
+    let baliozkoa = true;
+
+    if (!erabRegex.test(erab)) {
+        erabErrorea.style.display = 'block';
+        baliozkoa = false;
+    } else {
+        erabErrorea.style.display = 'none';
+    }
+
+    if (!pasaRegex.test(pasa)) {
+        pasaErrorea.style.display = 'block';
+        baliozkoa = false;
+    } else {
+        pasaErrorea.style.display = 'none';
+    }
+
+    if (!baliozkoa) {
+        ekitaldia.preventDefault();
+        orokErrorea.textContent = "Zuzendu akatsak.";
+        orokErrorea.style.display = 'block';
+    }
+});
+</script>
+
+</body>
+</html>
